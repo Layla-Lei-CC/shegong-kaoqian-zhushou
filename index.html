@@ -1,0 +1,2067 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>中级社工备考助手（综合能力篇）</title>
+<style>
+/* ===== Reset & Variables ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#4f6b8f;--primary-dark:#3d5573;--primary-light:#f2f5f9;
+  --success:#5d8a6e;--success-light:#f2f7f3;--warning:#c4974e;--warning-light:#fdf9f2;
+  --danger:#c4706b;--danger-light:#fdf5f4;--bg:#fafaf7;--card:#fff;
+  --text:#1d1d1f;--text-secondary:#6e6e70;--border:#ebebe8;
+  --shadow:0 1px 2px rgba(0,0,0,.03);--shadow-md:0 2px 8px rgba(0,0,0,.05);
+  --radius:8px;--radius-sm:6px;--radius-xs:4px;
+  --sidebar-w:240px;--tabbar-h:64px;--header-h:56px;
+  --font-xs:11px;--font-sm:13px;--font-md:15px;--font-lg:18px;--font-xl:22px;--font-2xl:28px;
+  color-scheme:light;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans SC",sans-serif;background:var(--bg);color:var(--text);line-height:1.72;-webkit-tap-highlight-color:transparent;overflow-x:hidden;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+button{touch-action:manipulation;cursor:pointer;border:none;font-family:inherit}
+input{font-family:inherit}
+ul{list-style:none}
+
+/* ===== Layout ===== */
+#app{min-height:100vh;padding-bottom:calc(var(--tabbar-h) + 20px)}
+.main-content{max-width:860px;margin:0 auto;padding:24px 16px}
+
+/* ===== Header ===== */
+.app-header{position:sticky;top:0;z-index:100;background:rgba(250,250,247,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:0 20px;height:var(--header-h);display:flex;align-items:center;justify-content:space-between}
+.app-header .logo{font-size:var(--font-md);font-weight:700;color:var(--text);letter-spacing:-.01em}
+.app-header .user-area{display:flex;align-items:center;gap:8px}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--primary-light);color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:var(--font-xs)}
+.btn-switch{font-size:var(--font-xs);color:var(--text-secondary);background:var(--bg);padding:5px 10px;border-radius:20px;transition:all .2s}
+.btn-switch:hover{background:var(--border);color:var(--text)}
+
+/* ===== Bottom TabBar (mobile) ===== */
+.tabbar{position:fixed;bottom:0;left:0;right:0;z-index:100;background:rgba(250,250,247,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--border);height:var(--tabbar-h);display:flex;align-items:center;justify-content:space-around;padding-bottom:env(safe-area-inset-bottom)}
+.tabbar .tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;color:var(--text-secondary);font-size:10px;background:none;transition:all .2s;min-width:0;flex:1;min-height:48px;justify-content:center}
+.tabbar .tab.active{color:var(--primary)}
+.tabbar .tab svg{width:22px;height:22px}
+.tabbar .tab span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+/* ===== Sidebar (PC) ===== */
+.sidebar{display:none;position:fixed;left:0;top:var(--header-h);bottom:0;width:var(--sidebar-w);background:var(--card);border-right:1px solid var(--border);padding:20px 14px;overflow-y:auto;z-index:90}
+.sidebar .nav-item{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:var(--radius-sm);color:var(--text-secondary);font-size:var(--font-md);width:100%;background:none;transition:all .2s;margin-bottom:2px;font-weight:500;min-height:44px}
+.sidebar .nav-item:hover{background:var(--bg);color:var(--text)}
+.sidebar .nav-item.active{background:var(--primary-light);color:var(--primary);font-weight:600}
+.sidebar .nav-item svg{width:20px;height:20px;flex-shrink:0;opacity:.7}
+.sidebar .nav-item.active svg{opacity:1}
+
+/* ===== Page visibility ===== */
+.page{display:none}
+.page.active{display:block}
+
+/* ===== Cards & Common ===== */
+.card{background:var(--card);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);margin-bottom:20px;border:1px solid var(--border)}
+.card-title{font-size:var(--font-md);font-weight:600;margin-bottom:18px;display:flex;align-items:center;gap:8px;color:var(--text)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 22px;border-radius:var(--radius-sm);font-size:var(--font-sm);font-weight:500;transition:all .18s;letter-spacing:.005em}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-outline{background:var(--card);color:var(--text);border:1.5px solid var(--border)}
+.btn-outline:hover{background:var(--bg);border-color:var(--text-secondary)}
+.btn-success{background:var(--success);color:#fff}
+.btn-success:hover{filter:brightness(1.1)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger:hover{filter:brightness(1.1)}
+.btn-sm{padding:6px 14px;font-size:var(--font-xs);border-radius:var(--radius-xs)}
+.btn-lg{padding:14px 32px;font-size:var(--font-md)}
+.btn-block{width:100%}
+.btn:disabled{opacity:.45;pointer-events:none}
+
+.tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:var(--font-xs);font-weight:500}
+.tag-primary{background:var(--primary-light);color:var(--primary)}
+.tag-success{background:var(--success-light);color:var(--success)}
+.tag-warning{background:var(--warning-light);color:var(--warning)}
+.tag-danger{background:var(--danger-light);color:var(--danger)}
+
+.progress-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.progress-bar .fill{height:100%;border-radius:2px;transition:width .5s ease}
+.fill-primary{background:var(--primary)}
+.fill-success{background:var(--success)}
+.fill-warning{background:var(--warning)}
+
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:4px;font-size:11px;font-weight:600;background:var(--danger);color:#fff}
+
+.empty-state{text-align:center;padding:56px 24px;color:var(--text-secondary)}
+.empty-state svg{width:56px;height:56px;margin-bottom:16px;opacity:.4}
+.empty-state p{margin-bottom:8px;font-size:var(--font-md)}
+.empty-state svg.icon{width:48px;height:48px;margin-bottom:16px;opacity:.35;color:var(--text-secondary)}
+
+/* ===== Login Page ===== */
+.login-container{max-width:400px;margin:80px auto 0;padding:24px;text-align:center}
+.login-container .logo-big{margin-bottom:12px;display:flex;justify-content:center}
+.login-container h1{font-size:var(--font-2xl);margin-bottom:4px;font-weight:700;letter-spacing:-.02em}
+.login-container .sub{color:var(--text-secondary);margin-bottom:32px;font-size:var(--font-sm);line-height:1.6}
+.login-input{width:100%;padding:14px 20px;border:1.5px solid var(--border);border-radius:var(--radius);font-size:var(--font-md);text-align:center;outline:none;transition:all .18s;background:var(--bg)}
+.login-input:focus{border-color:var(--primary);background:var(--card);box-shadow:0 0 0 3px var(--primary-light)}
+.user-list{margin-top:24px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.user-chip{padding:10px 20px;border-radius:6px;background:var(--bg);border:1.5px solid var(--border);font-size:var(--font-sm);font-weight:500;transition:all .18s}
+.user-chip:hover{background:var(--primary-light);border-color:var(--primary);color:var(--primary-dark)}
+
+/* ===== Dashboard ===== */
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:24px}
+.stat-card{background:var(--card);border-radius:var(--radius);padding:22px 16px;box-shadow:var(--shadow);text-align:center;border:1px solid var(--border)}
+.stat-card .num{font-size:var(--font-2xl);font-weight:800;line-height:1.2;letter-spacing:-.02em}
+.stat-card .label{font-size:var(--font-xs);color:var(--text-secondary);margin-top:4px;font-weight:500}
+.chapter-progress-item{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--border)}
+.chapter-progress-item:last-child{border-bottom:none}
+.chapter-progress-item .info{flex:1;min-width:0}
+.chapter-progress-item .name{font-size:var(--font-sm);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chapter-progress-item .meta{font-size:var(--font-xs);color:var(--text-secondary);margin-top:1px}
+
+/* ===== Study Plan ===== */
+.plan-day{margin-bottom:24px}
+.plan-day h3{font-size:var(--font-md);font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.plan-task{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--card);border-radius:var(--radius-sm);margin-bottom:8px;border:1px solid var(--border);transition:all .18s}
+.plan-task.dragging{opacity:.4}
+.plan-task .order{width:30px;height:30px;border-radius:50%;background:var(--primary-light);color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:var(--font-sm);flex-shrink:0}
+.plan-task .info{flex:1;min-width:0}
+.plan-task .info .title{font-size:var(--font-sm);font-weight:600}
+.plan-task .info .desc{font-size:var(--font-xs);color:var(--text-secondary);margin-top:1px}
+.plan-task .check{width:24px;height:24px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s}
+.plan-task.done .check{background:var(--success);border-color:var(--success);color:#fff}
+.plan-task.done .info .title{text-decoration:line-through;color:var(--text-secondary)}
+
+/* ===== Chapter Study ===== */
+.chapter-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:16px}
+.chapter-card{background:var(--card);border-radius:var(--radius);padding:20px;border:1px solid var(--border);transition:all .2s;display:flex;flex-direction:column;gap:12px}
+.chapter-card:hover{border-color:var(--primary);background:var(--bg)}
+.chapter-card .card-top{display:flex;align-items:flex-start;gap:14px}
+.chapter-card .card-num{width:40px;height:40px;border-radius:var(--radius-sm);background:var(--primary-light);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:var(--font-sm);font-weight:700;flex-shrink:0}
+.chapter-card .card-num.done{background:var(--success-light);color:var(--success)}
+.chapter-card .card-info{flex:1;min-width:0}
+.chapter-card .card-info h4{font-size:var(--font-md);font-weight:600;margin-bottom:4px;line-height:1.4}
+.chapter-card .card-info .meta{font-size:var(--font-xs);color:var(--text-secondary);line-height:1.6}
+.chapter-card .card-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.chapter-card .card-bottom .progress-bar{flex:1;min-width:40px}
+@media(min-width:600px){.chapter-grid{grid-template-columns:repeat(2,1fr)}}
+
+.keypoint-content{line-height:2;font-size:var(--font-md);white-space:pre-wrap;color:var(--text)}
+.keypoint-content h3{font-size:var(--font-lg);font-weight:700;margin:20px 0 10px;color:var(--text)}
+.keypoint-content p{margin-bottom:10px}
+.keypoint-content ul{margin:8px 0 12px 20px;list-style:disc;color:var(--text-secondary)}
+
+/* ===== Structured Key Points ===== */
+.kp-block{margin-bottom:20px}
+.kp-heading{font-size:var(--font-md);font-weight:700;color:var(--primary);padding:10px 14px;background:var(--primary-light);border-radius:var(--radius-sm);margin-bottom:12px;border-left:4px solid var(--primary);line-height:1.5}
+.kp-subsection{font-size:var(--font-sm);font-weight:700;color:var(--primary);margin:16px 0 8px;padding:6px 12px;background:var(--primary-light);border-radius:6px;display:inline-block}
+.kp-item{display:flex;gap:10px;margin-bottom:6px;font-size:var(--font-sm);line-height:1.8}
+.kp-item .kp-num{width:24px;height:24px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:3px}
+.kp-item .kp-num.outline{background:var(--card);color:var(--primary);border:2px solid var(--primary)}
+.kp-item-secondary{display:flex;gap:8px;margin-bottom:4px;font-size:var(--font-sm);line-height:1.8;padding-left:34px}
+.kp-item-secondary .kp-num-sm{color:var(--primary);font-weight:700;flex-shrink:0;min-width:20px}
+.kp-bullet{display:flex;gap:8px;margin-bottom:3px;font-size:var(--font-sm);line-height:1.8;padding-left:34px}
+.kp-bullet .kp-dot{width:6px;height:6px;border-radius:50%;background:var(--primary);flex-shrink:0;margin-top:9px}
+.kp-text{font-size:var(--font-md);line-height:1.9;margin-bottom:8px;color:var(--text)}
+.kp-highlight{padding:10px 14px;background:var(--warning-light);border-radius:var(--radius-sm);margin:10px 0;font-size:var(--font-sm);line-height:1.8;border-left:3px solid var(--warning)}
+.kp-section-title{font-size:var(--font-sm);font-weight:700;color:var(--primary-dark);margin:18px 0 8px;padding:0;border-bottom:2px solid var(--primary-light);padding-bottom:6px}
+.kp-category{font-size:var(--font-sm);font-weight:700;color:var(--primary);margin:14px 0 6px;padding:5px 12px;background:var(--primary-light);border-radius:20px;display:inline-block}
+.kp-tip-box{margin:14px 0;padding:12px 16px;background:var(--success-light);border-radius:var(--radius-sm);border-left:3px solid var(--success);font-size:var(--font-sm);line-height:1.8}
+.kp-tip-box .kp-tip-label{font-weight:700;color:var(--success);margin-bottom:4px}
+.kp-table{width:100%;border-collapse:collapse;margin:10px 0 14px;font-size:var(--font-sm);line-height:1.7}
+.kp-table td,.kp-table th{padding:8px 12px;border:1px solid var(--border);text-align:left;vertical-align:top}
+.kp-table th{background:var(--primary-light);color:var(--primary);font-weight:600;font-size:var(--font-xs);white-space:nowrap}
+.kp-table tr:nth-child(even) td{background:var(--bg)}
+.kp-dlist{margin:8px 0 12px}
+.kp-dlist .dl-item{display:flex;gap:10px;margin-bottom:5px;font-size:var(--font-sm);line-height:1.8}
+.kp-dlist .dl-term{font-weight:700;color:var(--primary);flex-shrink:0;min-width:fit-content}
+.kp-dlist .dl-sep{color:var(--text-secondary);flex-shrink:0}
+.kp-dlist .dl-def{color:var(--text)}
+.kp-inline-nums{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0;font-size:var(--font-sm);line-height:1.8}
+.kp-inline-nums .in{display:inline-flex;align-items:flex-start;gap:4px}
+.kp-inline-nums .in .in-num{color:var(--primary);font-weight:700;flex-shrink:0}
+
+/* ===== Flashcard ===== */
+.flashcard-container{display:flex;flex-direction:column;align-items:center;gap:24px}
+.flashcard{width:100%;max-width:420px;min-height:260px;perspective:1000px}
+.flashcard .inner{position:relative;width:100%;min-height:260px;transition:transform .5s cubic-bezier(.4,0,.2,1);transform-style:preserve-3d}
+.flashcard.flipped .inner{transform:rotateY(180deg)}
+.flashcard .front,.flashcard .back{position:absolute;width:100%;min-height:260px;backface-visibility:hidden;border-radius:var(--radius);display:block;font-size:var(--font-sm);line-height:1.9;overflow-y:auto;padding:24px;text-align:left}
+.flashcard .front{background:var(--card);border:1.5px solid var(--border);color:var(--text);box-shadow:var(--shadow-md)}
+.flashcard .back{background:var(--primary);color:#fff;transform:rotateY(180deg);box-shadow:var(--shadow-md)}
+.blank{display:inline-block;min-width:44px;border-bottom:2.5px solid var(--primary);margin:0 3px;text-align:center;padding:0 4px;color:var(--primary);font-weight:600}
+.flashcard-controls{display:flex;gap:14px}
+.flashcard-counter{font-size:var(--font-sm);color:var(--text-secondary);font-weight:500}
+.mastered-toggle{padding:9px 20px;border-radius:24px;font-size:var(--font-sm);font-weight:600;transition:all .2s}
+.mastered-toggle.no{background:var(--danger-light);color:var(--danger)}
+.mastered-toggle.yes{background:var(--success-light);color:var(--success)}
+
+/* ===== Exercise ===== */
+.question-card{background:var(--card);border-radius:var(--radius);padding:24px;margin-bottom:16px;border:1px solid var(--border);box-shadow:var(--shadow)}
+.question-card .q-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.question-card .q-num{font-size:var(--font-sm);color:var(--text-secondary);font-weight:500}
+.question-card .q-type{font-size:var(--font-xs)}
+.question-card .q-text{font-size:var(--font-md);line-height:1.8;margin-bottom:20px;font-weight:500}
+.option-item{display:flex;align-items:flex-start;gap:12px;padding:13px 16px;border:1.5px solid var(--border);border-radius:var(--radius-sm);margin-bottom:8px;transition:all .18s;font-size:var(--font-md);background:var(--bg)}
+.option-item:hover{border-color:var(--border)}
+.option-item.selected{border-color:var(--primary);background:var(--primary-light)}
+.option-item.correct{border-color:var(--success);background:var(--success-light)}
+.option-item.wrong{border-color:var(--danger);background:var(--danger-light)}
+.option-item .prefix{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:var(--font-sm);flex-shrink:0;transition:all .2s;background:var(--card)}
+.option-item.selected .prefix{background:var(--primary);border-color:var(--primary);color:#fff}
+.option-item.correct .prefix{background:var(--success);border-color:var(--success);color:#fff}
+.option-item.wrong .prefix{background:var(--danger);border-color:var(--danger);color:#fff}
+.explanation-box{margin-top:14px;padding:16px;background:var(--bg);border-radius:var(--radius-sm);font-size:var(--font-sm);line-height:1.8;border-left:3px solid var(--primary)}
+.explanation-box strong{display:block;margin-bottom:4px}
+
+/* ===== Mock Exam ===== */
+.exam-paper-card{display:flex;align-items:center;gap:16px;padding:18px;background:var(--card);border-radius:var(--radius);margin-bottom:10px;border:1px solid var(--border);transition:all .18s}
+.exam-paper-card:hover{border-color:var(--primary)}
+.exam-paper-card .icon{font-size:36px;flex-shrink:0}
+.exam-paper-card .info{flex:1}
+.exam-paper-card .info h4{font-size:var(--font-md);font-weight:600}
+.exam-paper-card .info p{font-size:var(--font-xs);color:var(--text-secondary);margin-top:2px}
+.exam-timer{position:sticky;top:var(--header-h);z-index:50;background:var(--card);border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;justify-content:space-between}
+.exam-timer .time{font-size:var(--font-xl);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.exam-timer .time.warning{color:var(--warning)}
+.exam-timer .time.danger{color:var(--danger);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.answer-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.answer-grid .cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-xs);font-size:var(--font-sm);font-weight:500;background:var(--bg);border:1.5px solid var(--border);transition:all .15s}
+.answer-grid .cell.answered{background:var(--primary);border-color:var(--primary);color:#fff}
+.answer-grid .cell.current{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
+
+.score-display{text-align:center;padding:36px 24px}
+.score-display .score-num{font-size:64px;font-weight:800;line-height:1;letter-spacing:-.03em}
+.score-display .score-label{color:var(--text-secondary);margin-top:6px;font-size:var(--font-md)}
+.score-display .score-grade{font-size:var(--font-lg);font-weight:700;margin-top:10px}
+
+/* ===== Report ===== */
+.chart-container{width:100%;max-width:500px;margin:0 auto 20px}
+canvas{max-width:100%}
+.report-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}
+.report-summary .item{text-align:center;padding:16px 12px;background:var(--card);border-radius:var(--radius-sm);border:1px solid var(--border)}
+.report-summary .item .val{font-size:var(--font-xl);font-weight:800;letter-spacing:-.01em}
+.report-summary .item .lbl{font-size:var(--font-xs);color:var(--text-secondary);margin-top:2px}
+
+.weak-point-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.weak-point-item .rank{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:var(--font-sm);flex-shrink:0}
+.weak-point-item .detail{flex:1;font-size:var(--font-sm)}
+
+/* ===== Exam Tips ===== */
+.tips-section{margin-bottom:24px}
+.tips-section h3{font-size:var(--font-md);font-weight:700;margin-bottom:12px;color:var(--text)}
+.checklist-item{display:flex;align-items:flex-start;gap:12px;padding:10px 0;font-size:var(--font-md);line-height:1.7}
+.checklist-item .dot{width:8px;height:8px;border-radius:50%;background:var(--primary);flex-shrink:0;margin-top:8px}
+
+/* ===== Accordion ===== */
+.accordion{margin-bottom:8px;border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden}
+.accordion-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--card);font-size:var(--font-md);font-weight:500;transition:all .18s;gap:10px}
+.accordion-header:hover{background:var(--bg)}
+.accordion-header .accordion-icon{font-size:var(--font-xs);color:var(--text-secondary);transition:transform .3s;flex-shrink:0}
+.accordion.open .accordion-header .accordion-icon{transform:rotate(180deg)}
+.accordion-body{max-height:0;overflow:hidden;transition:max-height .35s ease}
+.accordion.open .accordion-body{max-height:3000px}
+.accordion-content{padding:0 16px 16px;font-size:var(--font-md);line-height:1.9;color:var(--text)}
+/* ===== Sprint Sheet Structured ===== */
+.sprint-section{margin-bottom:16px}
+.sprint-section:last-child{margin-bottom:0}
+.sprint-heading{font-weight:700;color:var(--primary);font-size:var(--font-md);margin-bottom:8px;padding:8px 12px;background:var(--primary-light);border-radius:var(--radius-xs);line-height:1.5}
+.sprint-subitem{display:flex;gap:6px;padding:4px 0 4px 8px;font-size:var(--font-sm);line-height:1.8;border-left:2px solid var(--border);margin-bottom:2px;margin-left:4px}
+.sprint-subitem .sprint-num{color:var(--primary);font-weight:700;flex-shrink:0;min-width:28px}
+.sprint-subitem .sprint-num.circle{color:var(--primary);font-weight:700;flex-shrink:0;min-width:20px;font-size:var(--font-xs)}
+.sprint-tags{display:flex;flex-wrap:wrap;gap:6px;padding-left:8px;margin-bottom:2px}
+.sprint-tag{display:inline-block;padding:2px 8px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-xs);font-size:var(--font-xs);line-height:1.7;color:var(--text)}
+.sprint-tag.highlight{background:var(--primary-light);border-color:transparent;color:var(--primary);font-weight:600}
+.sprint-plain{padding:2px 0 2px 8px;font-size:var(--font-md);line-height:1.9;color:var(--text);margin-left:4px;border-left:2px solid transparent}
+.sprint-circle{color:var(--primary);font-weight:700}
+
+/* ===== Responsive: PC ===== */
+@media(min-width:768px){
+  #app{margin-left:var(--sidebar-w);padding-bottom:20px}
+  .tabbar{display:none}
+  .sidebar{display:block}
+  .main-content{padding:32px 40px}
+  .stats-grid{grid-template-columns:repeat(3,1fr)}
+  .flashcard{max-width:500px;min-height:300px}
+  .flashcard .front,.flashcard .back{min-height:300px}
+  .flashcard .inner{min-height:300px}
+  .answer-grid{grid-template-columns:repeat(10,1fr)}
+}
+
+
+/* ===== Focus & Accessibility ===== */
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:2px}
+.btn:focus-visible,.btn-primary:focus-visible,.btn-outline:focus-visible{outline:2px solid var(--primary);outline-offset:2px;box-shadow:0 0 0 4px var(--primary-light)}
+.option-item:focus-visible,.chapter-card:focus-visible,.plan-task:focus-visible,.accordion-header:focus-visible,.exam-paper-card:focus-visible,.tab:focus-visible,.nav-item:focus-visible,.user-chip:focus-visible,input:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* ===== Scrollbar ===== */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#a0a0a0}
+</style>
+<script src="exam-data.js"></script>
+</head>
+<body>
+
+<div id="app">
+  <!-- Header -->
+  <header class="app-header">
+    <div class="logo">备考助手</div>
+    <div class="user-area">
+      <span id="currentUserDisplay" style="font-size:var(--font-sm);color:var(--text-secondary)"></span>
+      <button class="btn-switch" onclick="switchUser()">切换</button>
+    </div>
+  </header>
+
+  <!-- Sidebar (PC) -->
+  <nav class="sidebar" id="sidebar"></nav>
+
+  <!-- Main Content -->
+  <div class="main-content" id="mainContent"></div>
+
+  <!-- TabBar (Mobile) -->
+  <nav class="tabbar" id="tabbar"></nav>
+</div>
+
+<script>
+/* ================================================================
+   中级社工备考助手（综合能力篇） - 完整 JavaScript
+   ================================================================ */
+
+// ===================== STORAGE =====================
+const LS = {
+  get(key, fallback=null) {
+    try { const v=localStorage.getItem('study_'+key); return v ? JSON.parse(v) : fallback; }
+    catch(e) { return fallback; }
+  },
+  set(key, val) {
+    try { localStorage.setItem('study_'+key, JSON.stringify(val)); }
+    catch(e) { console.error('Storage full'); }
+  }
+};
+
+function getUsers() { return LS.get('users', []); }
+function saveUsers(u) { LS.set('users', u); }
+function getProgress(nick) { return LS.get('progress_'+nick, {}); }
+function saveProgress(nick, p) { LS.set('progress_'+nick, p); }
+
+let currentUser = LS.get('currentUser', null);
+let currentPage = 'login';
+
+// ===================== APP =====================
+function init() {
+  if (currentUser) {
+    showApp();
+    navigate('dashboard');
+  } else {
+    showLogin();
+  }
+}
+
+function showLogin() {
+  currentUser = null;
+  LS.set('currentUser', null);
+  document.getElementById('currentUserDisplay').textContent = '';
+  document.getElementById('sidebar').innerHTML = '';
+  document.getElementById('tabbar').innerHTML = '';
+  document.getElementById('mainContent').innerHTML = renderLogin();
+}
+
+function showApp() {
+  document.getElementById('currentUserDisplay').textContent = currentUser;
+  renderNav();
+}
+
+function renderNav() {
+  const navItems = [
+    { page:'dashboard', label:'仪表盘', icon:'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1' },
+    { page:'plan', label:'学习计划', icon:'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2' },
+    { page:'study', label:'章节学习', icon:'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253' },
+    { page:'wrongbook', label:'错题本', icon:'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z' },
+    { page:'mockexam', label:'模拟考试', icon:'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z' },
+    { page:'report', label:'学习报告', icon:'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z' },
+    { page:'tips', label:'考试锦囊', icon:'M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z' }
+  ];
+
+  const sidebar = document.getElementById('sidebar');
+  const tabbar = document.getElementById('tabbar');
+
+  sidebar.innerHTML = navItems.map(n => `
+    <button class="nav-item${currentPage===n.page?' active':''}" onclick="navigate('${n.page}')">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${n.icon}"/></svg>
+      ${n.label}
+    </button>
+  `).join('');
+
+  // Mobile: show top 5 in tabbar + more
+  const mobileNav = [
+    { page:'dashboard', label:'首页', icon:'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1' },
+    { page:'study', label:'学习', icon:'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253' },
+    { page:'wrongbook', label:'错题', icon:'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z' },
+    { page:'mockexam', label:'模考', icon:'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z' },
+    { page:'tips', label:'锦囊', icon:'M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z' }
+  ];
+
+  tabbar.innerHTML = mobileNav.map(n => `
+    <button class="tab${currentPage===n.page?' active':''}" onclick="navigate('${n.page}')">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${n.icon}"/></svg>
+      <span>${n.label}</span>
+    </button>
+  `).join('');
+}
+
+function navigate(page, ...args) {
+  currentPage = page;
+  if (currentUser) renderNav();
+  const mc = document.getElementById('mainContent');
+
+  switch(page) {
+    case 'login': showLogin(); break;
+    case 'dashboard': mc.innerHTML = renderDashboard(); break;
+    case 'plan': mc.innerHTML = renderPlan(); break;
+    case 'study': mc.innerHTML = renderChapterList(); break;
+    case 'studyChapter': mc.innerHTML = renderChapterStudy(args[0]); break;
+    case 'flashcard': mc.innerHTML = renderFlashcard(args[0]); break;
+    case 'exercise': mc.innerHTML = renderExercise(args[0]); break;
+    case 'wrongbook': mc.innerHTML = renderWrongBook(); break;
+    case 'wrongRedo': wrongRedoState = { exerciseId: args[0], selected: null, answered: false }; mc.innerHTML = renderWrongRedo(args[0]); break;
+    case 'wrongRedoAll': mc.innerHTML = renderWrongRedoAll(); break;
+    case 'mockexam': mc.innerHTML = renderMockExamList(); break;
+    case 'examStart': mc.innerHTML = renderExamStart(args[0]); break;
+    case 'examResult': mc.innerHTML = renderExamResult(args[0], args[1]); break;
+    case 'report': mc.innerHTML = renderReport(); drawReportCharts(); break;
+    case 'tips': mc.innerHTML = renderTips(); break;
+  }
+  window.scrollTo(0,0);
+}
+
+function switchUser() {
+  if (confirm('确定要切换用户吗？')) {
+    showLogin();
+  }
+}
+
+// ===================== LOGIN =====================
+function renderLogin() {
+  const users = getUsers();
+  return `
+    <div class="login-container">
+      <div class="logo-big"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg></div>
+      <h1>中级社工备考助手（综合能力篇）</h1>
+      <p class="sub">输入昵称开始学习，支持多用户</p>
+      <input class="login-input" id="nickInput" placeholder="请输入你的昵称" autocomplete="off" maxlength="20">
+      <button class="btn btn-primary btn-block btn-lg" style="margin-top:16px" onclick="doLogin()">进入学习</button>
+      ${users.length ? `
+        <p style="margin-top:24px;color:var(--text-secondary);font-size:var(--font-sm)">或选择已有用户</p>
+        <div class="user-list">
+          ${users.map(u => `
+            <button class="user-chip" onclick="doLogin('${u.nickname}')">${u.nickname}</button>
+          `).join('')}
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+function doLogin(nick) {
+  const nickname = nick || document.getElementById('nickInput').value.trim();
+  if (!nickname) return;
+  const users = getUsers();
+  const exist = users.find(u => u.nickname === nickname);
+  if (exist) {
+    exist.lastLogin = new Date().toISOString();
+  } else {
+    users.push({ nickname, createdAt: new Date().toISOString(), lastLogin: new Date().toISOString() });
+  }
+  saveUsers(users);
+  currentUser = nickname;
+  LS.set('currentUser', nickname);
+  // init progress if new
+  if (!exist) {
+    saveProgress(nickname, {
+      chapterCompleted: {},
+      wrongBook: [],
+      mockHistory: [],
+      planProgress: null,
+      flashcardMastered: {}
+    });
+  }
+  showApp();
+  navigate('dashboard');
+}
+
+// ===================== DASHBOARD =====================
+function renderDashboard() {
+  const p = getProgress(currentUser);
+  const totalCh = EXAM_DATA.chapters.length;
+  const completed = Object.values(p.chapterCompleted || {}).filter(c => c.exerciseDone).length;
+  const doneEx = Object.values(p.chapterCompleted || {}).reduce((s,c) => s + (c.total || 0), 0);
+  const wrongCount = (p.wrongBook || []).length;
+  const chapterProgress = EXAM_DATA.chapters.map(ch => {
+    const cp = (p.chapterCompleted || {})[ch.id] || {};
+    const chEx = EXAM_DATA.exercises.filter(e => e.chapterId === ch.id);
+    const score = cp.score || 0;
+    const total = cp.total || chEx.length;
+    return { ...ch, score, total, percent: total > 0 ? Math.round(score/total*100) : 0, done: !!cp.exerciseDone };
+  });
+
+  return `
+    <h2 style="font-size:var(--font-xl);margin-bottom:16px">学习仪表盘</h2>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="num" style="color:var(--primary)">${completed}/${totalCh}</div>
+        <div class="label">已完成章节</div>
+      </div>
+      <div class="stat-card">
+        <div class="num" style="color:var(--success)">${doneEx}</div>
+        <div class="label">已完成题目数</div>
+      </div>
+      <div class="stat-card">
+        <div class="num" style="color:var(--danger)">${wrongCount}</div>
+        <div class="label">错题数</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>章节掌握度</div>
+      ${chapterProgress.map(ch => `
+        <div class="chapter-progress-item" onclick="navigate('studyChapter','${ch.id}')">
+          <div class="info">
+            <div class="name">${ch.title}</div>
+            <div class="meta">${ch.score}/${ch.total}题正确</div>
+          </div>
+          <span class="tag ${ch.percent>=80?'tag-success':ch.percent>=50?'tag-warning':'tag-danger'}">${ch.percent}%</span>
+          <div class="progress-bar" style="width:80px">
+            <div class="fill ${ch.percent>=80?'fill-success':ch.percent>=50?'fill-warning':'fill-primary'}" style="width:${ch.percent}%"></div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="card">
+      <div class="card-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>今日任务</div>
+      ${chapterProgress.filter(c => !c.done).slice(0,3).map((c,i) => `
+        <div style="display:flex;align-items:center;gap:10px;padding:6px 0;font-size:var(--font-sm)">
+          <span style="color:var(--primary);font-weight:600">${i+1}.</span>
+          <span>学习【${c.title}】考点并完成章节练习</span>
+        </div>
+      `).join('') || '<p style="color:var(--text-secondary);font-size:var(--font-sm)">所有章节已完成，去模拟考试吧！</p>'}
+    </div>
+
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-primary" style="flex:1" onclick="navigate('study')">开始学习</button>
+      <button class="btn btn-outline" style="flex:1" onclick="navigate('mockexam')">模拟考试</button>
+    </div>
+  `;
+}
+
+// ===================== STUDY PLAN =====================
+function getPlan(p) {
+  if (!p.planProgress) return generateDefaultPlan(p);
+  const plan = p.planProgress;
+  // Migrate old format
+  if (plan.day1 && !plan.days) {
+    return {
+      days: [
+        { label: plan.day1Label || 'Day 1 — 系统学习', chapters: plan.day1 || [] },
+        { label: plan.day2Label || 'Day 2 — 冲刺复习', chapters: plan.day2 || [] }
+      ]
+    };
+  }
+  return plan;
+}
+
+function generateDefaultPlan(p) {
+  const chapters = EXAM_DATA.chapters;
+  const mid = Math.ceil(chapters.length / 2);
+  const plan = {
+    days: [
+      { label: 'Day 1 — 系统学习', chapters: chapters.slice(0, mid).map(c => c.id) },
+      { label: 'Day 2 — 冲刺复习＋模考', chapters: chapters.slice(mid).map(c => c.id) }
+    ]
+  };
+  if (p) { p.planProgress = plan; saveProgress(currentUser, p); }
+  return plan;
+}
+
+function savePlan(plan) {
+  const p = getProgress(currentUser);
+  p.planProgress = plan;
+  saveProgress(currentUser, p);
+}
+
+function renderPlan() {
+  const p = getProgress(currentUser);
+  const chapters = EXAM_DATA.chapters;
+  const plan = getPlan(p);
+  const days = plan.days || [];
+
+  function renderTask(id, i, dayIdx) {
+    const ch = chapters.find(c => c.id === id);
+    const done = ((p.chapterCompleted||{})[id]||{}).exerciseDone;
+    const otherDays = days.map((d, di) => di !== dayIdx ? `<option value="${di}">${d.label}</option>` : '').join('');
+    return `
+      <div class="plan-task${done?' done':''}">
+        <div class="order" onclick="navigate('studyChapter','${id}')">${i+1}</div>
+        <div class="info" onclick="navigate('studyChapter','${id}')">
+          <div class="title">${ch ? ch.title : id}</div>
+          <div class="desc">${EXAM_DATA.exercises.filter(e=>e.chapterId===id).length}道练习题</div>
+        </div>
+        <button class="btn btn-sm" style="padding:1px 5px;font-size:10px;background:var(--bg);flex-shrink:0" onclick="event.stopPropagation();moveChapterInPlan('${id}',${dayIdx},'up')" ${i===0?'disabled':''}>▲</button>
+        <button class="btn btn-sm" style="padding:1px 5px;font-size:10px;background:var(--bg);flex-shrink:0" onclick="event.stopPropagation();moveChapterInPlan('${id}',${dayIdx},'down')" ${i===days[dayIdx].chapters.length-1?'disabled':''}>▼</button>
+        <select style="font-size:10px;padding:2px;border-radius:4px;border:1px solid var(--border);max-width:80px;flex-shrink:0" onchange="event.stopPropagation();moveChapterToDay('${id}',${dayIdx},this.value)" title="移至">
+          <option value="">移至</option>
+          ${otherDays}
+        </select>
+        <div class="check">${done?'✓':''}</div>
+      </div>
+    `;
+  }
+
+  return `
+    <h2 style="font-size:var(--font-xl);margin-bottom:8px;display:flex;align-items:center;gap:8px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>学习计划</h2>
+    <p style="color:var(--text-secondary);font-size:var(--font-sm);margin-bottom:16px">点击章节跳转学习，▲▼排序，下拉菜单移动章节，可增减天数</p>
+
+    ${days.map((day, di) => {
+      const doneCount = day.chapters.filter(id => ((p.chapterCompleted||{})[id]||{}).exerciseDone).length;
+      return `
+        <div class="plan-day">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+            <h3 style="flex:1;font-size:var(--font-lg);cursor:pointer" onclick="editDayLabel(${di})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>${day.label}</h3>
+            <span class="tag tag-primary">${doneCount}/${day.chapters.length}</span>
+            ${days.length > 1 ? `<button class="btn btn-sm" style="padding:2px 8px;font-size:11px;background:var(--danger-light);color:var(--danger)" onclick="removeDay(${di})">删除</button>` : ''}
+          </div>
+          ${day.chapters.length === 0 ? '<p style="color:var(--text-secondary);font-size:var(--font-sm);padding:12px">暂无章节，从其他天数移入</p>' : ''}
+          ${day.chapters.map((id,i) => renderTask(id, i, di)).join('')}
+        </div>
+      `;
+    }).join('')}
+
+    <div class="plan-day" style="cursor:pointer;text-align:center;border:2px dashed var(--border);border-radius:var(--radius);padding:12px" onclick="navigate('mockexam')">
+      <div style="font-weight:600;color:var(--warning);display:flex;align-items:center;gap:6px;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>模拟考试</div>
+      <div style="font-size:var(--font-xs);color:var(--text-secondary)">${EXAM_DATA.mockPapers.length}套试卷，计时完成，检验学习成果</div>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-top:12px">
+      <button class="btn btn-outline" style="flex:1" onclick="addDay()">＋ 添加天数</button>
+      <button class="btn btn-outline" style="flex:1" onclick="resetPlan()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>恢复默认</button>
+    </div>
+  `;
+}
+
+function addDay() {
+  const p = getProgress(currentUser);
+  const plan = getPlan(p);
+  plan.days.push({ label: `Day ${plan.days.length + 1} — 复习巩固`, chapters: [] });
+  savePlan(plan);
+  navigate('plan');
+}
+
+function removeDay(dayIdx) {
+  const p = getProgress(currentUser);
+  const plan = getPlan(p);
+  if (plan.days.length <= 1) return;
+  const removed = plan.days.splice(dayIdx, 1)[0];
+  // Move orphaned chapters to the first day
+  if (removed.chapters.length > 0) {
+    plan.days[0].chapters.push(...removed.chapters);
+  }
+  savePlan(plan);
+  navigate('plan');
+}
+
+function editDayLabel(dayIdx) {
+  const p = getProgress(currentUser);
+  const plan = getPlan(p);
+  const day = plan.days[dayIdx];
+  const newLabel = prompt('编辑天数名称：', day.label);
+  if (newLabel && newLabel.trim()) {
+    day.label = newLabel.trim();
+    savePlan(plan);
+    navigate('plan');
+  }
+}
+
+function moveChapterInPlan(chapterId, dayIdx, direction) {
+  const p = getProgress(currentUser);
+  const plan = getPlan(p);
+  const list = plan.days[dayIdx].chapters;
+  const idx = list.indexOf(chapterId);
+  if (direction === 'up' && idx > 0) {
+    [list[idx - 1], list[idx]] = [list[idx], list[idx - 1]];
+  } else if (direction === 'down' && idx < list.length - 1) {
+    [list[idx], list[idx + 1]] = [list[idx + 1], list[idx]];
+  }
+  savePlan(plan);
+  navigate('plan');
+}
+
+function moveChapterToDay(chapterId, fromDayIdx, toDayIdx) {
+  if (toDayIdx === '' || toDayIdx === null) return;
+  toDayIdx = parseInt(toDayIdx);
+  if (fromDayIdx === toDayIdx) return;
+  const p = getProgress(currentUser);
+  const plan = getPlan(p);
+  plan.days[fromDayIdx].chapters = plan.days[fromDayIdx].chapters.filter(id => id !== chapterId);
+  plan.days[toDayIdx].chapters.push(chapterId);
+  savePlan(plan);
+  navigate('plan');
+}
+
+function resetPlan() {
+  const p = getProgress(currentUser);
+  p.planProgress = null;
+  saveProgress(currentUser, p);
+  navigate('plan');
+}
+
+// ===================== CHAPTER STUDY =====================
+function renderChapterList() {
+  const p = getProgress(currentUser);
+  return `
+    <h2 style="font-size:var(--font-xl);margin-bottom:16px;display:flex;align-items:center;gap:8px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>章节学习</h2>
+    <p style="color:var(--text-secondary);font-size:var(--font-sm);margin-bottom:16px">选择章节，按照"学考点→闪卡（可选）→练习"的流程完成学习</p>
+    <div class="chapter-grid">
+      ${EXAM_DATA.chapters.map((ch, i) => {
+        const cp = (p.chapterCompleted||{})[ch.id] || {};
+        const chEx = EXAM_DATA.exercises.filter(e => e.chapterId === ch.id);
+        const score = cp.score || 0;
+        const total = cp.total || chEx.length;
+        const percent = total > 0 ? Math.round(score/total*100) : 0;
+        const done = cp.exerciseDone;
+        return `
+          <div class="chapter-card" onclick="navigate('studyChapter','${ch.id}')">
+            <div class="card-top">
+              <div class="card-num ${done?'done':''}">${done ? '✓' : i+1}</div>
+              <div class="card-info">
+                <h4>${ch.title}</h4>
+                <div class="meta">${chEx.length}道练习题 · ${cp.keyPointsLearned?'考点已学':'考点未学'} · ${done?`得分${score}/${total}`:'未完成练习'}</div>
+              </div>
+            </div>
+            <div class="card-bottom">
+              <div class="progress-bar">
+                <div class="fill ${percent>=80?'fill-success':percent>=50?'fill-warning':'fill-primary'}" style="width:${done?percent:0}%"></div>
+              </div>
+              <span class="tag ${done?(percent>=80?'tag-success':percent>=50?'tag-warning':'tag-danger'):'tag-primary'}">${done?percent+'%':'待学'}</span>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function formatKeyPoints(text) {
+  const lines = text.split('\n');
+  const circleNums = '①②③④⑤⑥⑦⑧⑨⑩';
+  const cnDigits = '一二三四五六七八九十';
+
+  function hasCircleNum(s) { for (let i = 0; i < circleNums.length; i++) { if (s.includes(circleNums[i])) return circleNums[i]; } return null; }
+  function isChineseSection(s) { return /^[一二三四五六七八九十]、/.test(s); }
+  function isChineseCat(s) { return /^（[一二三四五六七八九十]+）/.test(s); }
+  function isNumCat(s) { return /^（\d+）/.test(s); }
+
+  // Detect table: 3+ consecutive lines with 项目：内容 or 项目——内容 pattern
+  function tryTable(start) {
+    const rows = [];
+    let j = start;
+    while (j < lines.length && lines[j].trim()) {
+      const l = lines[j].trim();
+      if (l.startsWith('·') || /^考点\d/.test(l) || isChineseSection(l) ||
+          l.startsWith('【') || /^（[一二三四五六七八九十]+）/.test(l) || isChineseCat(l) ||
+          hasCircleNum(l)) break;
+      const m = l.match(/^(.+?)[：——](.+)$/);
+      if (m && m[1].length < 25 && m[2].length > 0) {
+        rows.push({ key: m[1].trim(), val: m[2].trim() });
+      } else {
+        return null;
+      }
+      j++;
+    }
+    return rows.length >= 3 ? rows : null;
+  }
+
+  // Detect definition list: 2+ consecutive 术语：定义 or 术语——定义
+  function tryDefList(start) {
+    const items = [];
+    let j = start;
+    while (j < lines.length && lines[j].trim()) {
+      const l = lines[j].trim();
+      if (/^考点\d/.test(l) || isChineseSection(l) || l.startsWith('【') ||
+          /^（[一二三四五六七八九十]+）/.test(l) || isChineseCat(l) || l.startsWith('·') ||
+          hasCircleNum(l)) break;
+      const sep = l.includes('——') ? '——' : (l.includes('：') ? '：' : null);
+      if (!sep) return null;
+      const idx = l.indexOf(sep);
+      const term = l.substring(0, idx).trim();
+      const def = l.substring(idx + sep.length).trim();
+      if (term.length < 20 && def.length > 0) {
+        items.push({ term, def });
+      } else {
+        return null;
+      }
+      j++;
+    }
+    return items.length >= 2 ? items : null;
+  }
+
+  // Split a line by circle numbers into segments
+  function splitCircleNums(line) {
+    const segments = [];
+    let remaining = line;
+    while (remaining) {
+      let found = null, foundIdx = -1;
+      for (let i = 0; i < circleNums.length; i++) {
+        const idx = remaining.indexOf(circleNums[i]);
+        if (idx >= 0 && (foundIdx < 0 || idx < foundIdx)) { found = circleNums[i]; foundIdx = idx; }
+      }
+      if (!found) {
+        if (remaining.trim()) segments.push({ num: null, text: remaining.trim() });
+        break;
+      }
+      if (foundIdx > 0) {
+        segments.push({ num: null, text: remaining.substring(0, foundIdx).trim() });
+      }
+      const nextStart = foundIdx + found.length;
+      let nextIdx = -1;
+      for (let i = 0; i < circleNums.length; i++) {
+        const idx = remaining.indexOf(circleNums[i], nextStart);
+        if (idx >= 0 && (nextIdx < 0 || idx < nextIdx)) nextIdx = idx;
+      }
+      const text = nextIdx >= 0 ? remaining.substring(nextStart, nextIdx).trim() : remaining.substring(nextStart).trim();
+      segments.push({ num: found, text });
+      remaining = nextIdx >= 0 ? remaining.substring(nextIdx) : '';
+    }
+    return segments;
+  }
+
+  let html = '';
+  let i = 0;
+  while (i < lines.length) {
+    let line = lines[i].trim();
+    if (!line) { i++; continue; }
+
+    // Major heading: 考点X-X：...
+    if (/^考点\d/.test(line)) {
+      html += `<div class="kp-heading"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:4px"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>${line}</div>\n`;
+      i++; continue;
+    }
+
+    // Subsection: 【...】
+    if (line.startsWith('【') && line.includes('】')) {
+      html += `<div class="kp-subsection">${line}</div>\n`;
+      i++; continue;
+    }
+
+    // Study tip
+    if (/^备考技巧/.test(line)) {
+      const tipContent = line.replace(/^备考技巧[：:\s]*/, '');
+      html += `<div class="kp-tip-box"><div class="kp-tip-label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:4px"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>备考技巧</div>${tipContent}</div>\n`;
+      i++; continue;
+    }
+
+    // Chinese section: 一、二、...
+    if (isChineseSection(line)) {
+      html += `<div class="kp-section-title">${line}</div>\n`;
+      i++; continue;
+    }
+
+    // Chinese category: （一）（二）...
+    if (isChineseCat(line)) {
+      const colonIdx = line.indexOf('：');
+      if (colonIdx > 0 && hasCircleNum(line.substring(colonIdx))) {
+        const catLabel = line.substring(0, colonIdx);
+        const afterColon = line.substring(colonIdx + 1).trim();
+        const segs = splitCircleNums(afterColon);
+        let itemsHtml = '<div class="kp-inline-nums">';
+        for (const seg of segs) {
+          if (seg.num) {
+            itemsHtml += `<span class="in"><span class="in-num">${seg.num}</span><span>${seg.text}</span></span>\n`;
+          }
+        }
+        itemsHtml += '</div>';
+        html += `<div class="kp-category">${catLabel}</div>\n${itemsHtml}\n`;
+      } else {
+        html += `<div class="kp-category">${line}</div>\n`;
+      }
+      i++; continue;
+    }
+
+    // Number category: （1）（2）... with inline circle nums
+    if (isNumCat(line)) {
+      const colonIdx = line.indexOf('：');
+      if (colonIdx > 0 && hasCircleNum(line.substring(colonIdx))) {
+        const catLabel = line.substring(0, colonIdx);
+        const afterColon = line.substring(colonIdx + 1).trim();
+        const segs = splitCircleNums(afterColon);
+        let itemsHtml = '<div class="kp-inline-nums">';
+        for (const seg of segs) {
+          if (seg.num) {
+            itemsHtml += `<span class="in"><span class="in-num">${seg.num}</span><span>${seg.text}</span></span>\n`;
+          }
+        }
+        itemsHtml += '</div>';
+        html += `<div class="kp-category">${catLabel}</div>\n${itemsHtml}\n`;
+      } else {
+        html += `<div class="kp-category">${line}</div>\n`;
+      }
+      i++; continue;
+    }
+
+    // Try table
+    const tableRows = tryTable(i);
+    if (tableRows) {
+      html += '<table class="kp-table"><thead><tr><th>项目</th><th>内容</th></tr></thead><tbody>';
+      for (const r of tableRows) {
+        html += `<tr><td>${r.key}</td><td>${r.val}</td></tr>\n`;
+      }
+      html += '</tbody></table>\n';
+      i += tableRows.length;
+      continue;
+    }
+
+    // Try definition list
+    const dlItems = tryDefList(i);
+    if (dlItems) {
+      html += '<div class="kp-dlist">';
+      for (const d of dlItems) {
+        html += `<div class="dl-item"><span class="dl-term">${d.term}</span><span class="dl-sep">—</span><span class="dl-def">${d.def}</span></div>\n`;
+      }
+      html += '</div>\n';
+      i += dlItems.length;
+      continue;
+    }
+
+    // Circle numbered items
+    const cn = hasCircleNum(line);
+    if (cn) {
+      const segs = splitCircleNums(line);
+      let first = true;
+      for (const seg of segs) {
+        if (seg.num) {
+          const numClass = first ? 'kp-num' : 'kp-num outline';
+          html += `<div class="kp-item"><span class="${numClass}">${seg.num}</span><span>${seg.text}</span></div>\n`;
+          first = false;
+        } else if (seg.text && first) {
+          html += `<div class="kp-text" style="font-weight:600;margin-bottom:4px">${seg.text}</div>\n`;
+        }
+      }
+      i++; continue;
+    }
+
+    // Standalone numbered: （1）（2）...
+    if (/^（\d+）/.test(line)) {
+      const match = line.match(/^（(\d+)）(.+)/);
+      if (match) {
+        html += `<div class="kp-item-secondary"><span class="kp-num-sm">(${match[1]})</span><span>${match[2]}</span></div>\n`;
+      }
+      i++; continue;
+    }
+
+    // Bullet: ·
+    if (line.startsWith('·')) {
+      html += `<div class="kp-bullet"><span class="kp-dot"></span><span>${line.substring(1)}</span></div>\n`;
+      i++; continue;
+    }
+
+    // Key sentence highlight
+    if (/核心|关键|本质|重要|基础|原则/.test(line) && line.length < 80) {
+      html += `<div class="kp-highlight"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:4px"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>${line}</div>\n`;
+      i++; continue;
+    }
+
+    // Plain text
+    html += `<div class="kp-text">${line}</div>\n`;
+    i++;
+  }
+  return html;
+}
+
+function renderChapterStudy(chapterId) {
+  const ch = EXAM_DATA.chapters.find(c => c.id === chapterId);
+  const kpContent = ch.keyPointsContent || '暂无考点内容';
+  const p = getProgress(currentUser);
+  const cp = (p.chapterCompleted||{})[chapterId] || {};
+
+  return `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+      <button class="btn btn-sm btn-outline" onclick="navigate('study')">← 返回</button>
+      <h2 style="font-size:var(--font-xl)">${ch.title}</h2>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>考点学习 ${cp.keyPointsLearned?'<span class="tag tag-success">已完成</span>':''}</div>
+      <div class="keypoint-content">${formatKeyPoints(kpContent)}</div>
+      ${!cp.keyPointsLearned ? `
+        <button class="btn btn-primary btn-block" style="margin-top:12px" onclick="markKeyPointsLearned('${chapterId}')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>我已学完考点</button>
+      ` : ''}
+    </div>
+
+    <div class="card">
+      <div class="card-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>知识点闪卡 ${cp.flashcardReviewed?'<span class="tag tag-success">已完成</span>':'<span class="tag tag-warning">可选</span>'}</div>
+      <p style="font-size:var(--font-sm);color:var(--text-secondary);margin-bottom:10px">通过闪卡巩固记忆，可随时跳过直接进入练习</p>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-primary" onclick="navigate('flashcard','${chapterId}')">开始闪卡</button>
+        <button class="btn btn-outline" onclick="navigate('exercise','${chapterId}')">跳过，直接练习</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>章节练习 ${cp.exerciseDone?`<span class="tag tag-success">得分 ${cp.score||0}/${cp.total||0}</span>`:'<span class="tag tag-warning">待完成</span>'}</div>
+      <p style="font-size:var(--font-sm);color:var(--text-secondary);margin-bottom:10px">共${EXAM_DATA.exercises.filter(e=>e.chapterId===chapterId).length}道题，完成后方可标记章节掌握</p>
+      <button class="btn btn-primary btn-block" onclick="navigate('exercise','${chapterId}')">${cp.exerciseDone?'重新练习':'进入练习'}</button>
+    </div>
+  `;
+}
+
+function markKeyPointsLearned(chapterId) {
+  const p = getProgress(currentUser);
+  if (!p.chapterCompleted) p.chapterCompleted = {};
+  if (!p.chapterCompleted[chapterId]) p.chapterCompleted[chapterId] = {};
+  p.chapterCompleted[chapterId].keyPointsLearned = true;
+  saveProgress(currentUser, p);
+  navigate('studyChapter', chapterId);
+}
+
+// ===================== FLASHCARD =====================
+function formatFlashcardText(text) {
+  return text.replace(/____/g, '<span class="blank">____</span>').replace(/\n/g, '<br>');
+}
+
+function renderFlashcard(chapterId) {
+  const cards = EXAM_DATA.keyPoints.filter(k => k.chapterId === chapterId);
+  if (cards.length === 0) {
+    return `<div class="empty-state"><p>该章节暂无闪卡内容</p><button class="btn btn-primary" onclick="navigate('exercise','${chapterId}')">进入练习</button></div>`;
+  }
+  const p = getProgress(currentUser);
+  const mastered = p.flashcardMastered || {};
+
+  return `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+      <button class="btn btn-sm btn-outline" onclick="navigate('studyChapter','${chapterId}')">← 返回</button>
+      <h2 style="font-size:var(--font-xl)">知识点闪卡</h2>
+    </div>
+    <div class="flashcard-container" id="fcContainer">
+      <div class="flashcard" id="flashcardEl" onclick="flipCard()">
+        <div class="inner">
+          <div class="front" id="fcFront">${formatFlashcardText(cards[0].front)}</div>
+          <div class="back" id="fcBack">${formatFlashcardText(cards[0].back)}</div>
+        </div>
+      </div>
+      <div class="flashcard-counter" id="fcCounter">1 / ${cards.length}</div>
+      <div class="flashcard-controls">
+        <button class="btn btn-outline btn-sm" onclick="prevCard()">上一张</button>
+        <button class="mastered-toggle ${mastered[cards[0].id]?'yes':'no'}" id="masteredBtn" onclick="toggleMastered()">${mastered[cards[0].id]?'★ 已掌握':'☆ 需复习'}</button>
+        <button class="btn btn-outline btn-sm" onclick="nextCard()">下一张</button>
+      </div>
+      <button class="btn btn-primary" style="margin-top:10px" onclick="finishFlashcard('${chapterId}')">完成闪卡，进入练习</button>
+    </div>
+  `;
+}
+
+let fcState = { chapterId: null, cards: [], index: 0, flipped: false, mastered: {} };
+
+function initFlashcard(chapterId) {
+  fcState = {
+    chapterId,
+    cards: EXAM_DATA.keyPoints.filter(k => k.chapterId === chapterId),
+    index: 0,
+    flipped: false,
+    mastered: (getProgress(currentUser).flashcardMastered || {})
+  };
+}
+
+function flipCard() {
+  fcState.flipped = !fcState.flipped;
+  document.getElementById('flashcardEl').classList.toggle('flipped', fcState.flipped);
+}
+
+function updateFCDisplay() {
+  const card = fcState.cards[fcState.index];
+  if (!card) return;
+  document.getElementById('fcFront').innerHTML = formatFlashcardText(card.front);
+  document.getElementById('fcBack').innerHTML = formatFlashcardText(card.back);
+  document.getElementById('fcCounter').textContent = `${fcState.index + 1} / ${fcState.cards.length}`;
+  document.getElementById('flashcardEl').classList.remove('flipped');
+  fcState.flipped = false;
+  const m = fcState.mastered[card.id];
+  const btn = document.getElementById('masteredBtn');
+  btn.textContent = m ? '★ 已掌握' : '☆ 需复习';
+  btn.className = 'mastered-toggle ' + (m ? 'yes' : 'no');
+}
+
+function prevCard() {
+  if (fcState.index > 0) { fcState.index--; updateFCDisplay(); }
+}
+
+function nextCard() {
+  if (fcState.index < fcState.cards.length - 1) { fcState.index++; updateFCDisplay(); }
+}
+
+function toggleMastered() {
+  const card = fcState.cards[fcState.index];
+  if (!card) return;
+  fcState.mastered[card.id] = !fcState.mastered[card.id];
+  updateFCDisplay();
+  // save
+  const p = getProgress(currentUser);
+  p.flashcardMastered = fcState.mastered;
+  saveProgress(currentUser, p);
+}
+
+function finishFlashcard(chapterId) {
+  const p = getProgress(currentUser);
+  if (!p.chapterCompleted) p.chapterCompleted = {};
+  if (!p.chapterCompleted[chapterId]) p.chapterCompleted[chapterId] = {};
+  p.chapterCompleted[chapterId].flashcardReviewed = true;
+  p.flashcardMastered = fcState.mastered;
+  saveProgress(currentUser, p);
+  navigate('exercise', chapterId);
+}
+
+// Override navigate for flashcard init
+const origNavigate = navigate;
+navigate = function(page, ...args) {
+  if (page === 'flashcard') {
+    initFlashcard(args[0]);
+    origNavigate(page, ...args);
+    setTimeout(updateFCDisplay, 50);
+  } else {
+    origNavigate(page, ...args);
+  }
+};
+
+// ===================== EXERCISE =====================
+let exState = { chapterId: null, questions: [], index: 0, selected: null, answered: false, answers: [] };
+
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function shuffleQuestion(q) {
+  const pairs = q.options.map((opt, i) => ({ origIdx: i, option: opt }));
+  const shuffled = shuffleArray(pairs);
+  const newOptions = shuffled.map(p => p.option);
+  const oldToNew = {};
+  shuffled.forEach((p, newIdx) => { oldToNew[p.origIdx] = newIdx; });
+  let newAnswer;
+  if (q.type === 'multi') {
+    newAnswer = q.answer.map(oldIdx => oldToNew[oldIdx]).sort((a, b) => a - b);
+  } else {
+    newAnswer = oldToNew[q.answer];
+  }
+  return { ...q, options: newOptions, answer: newAnswer };
+}
+
+function renderExercise(chapterId) {
+  const raw = EXAM_DATA.exercises.filter(e => e.chapterId === chapterId);
+  const questions = shuffleArray(raw).map(shuffleQuestion);
+  exState = { chapterId, questions, index: 0, selected: null, answered: false, answers: new Array(questions.length).fill(null) };
+  return renderQuestionView();
+}
+
+function renderQuestionView() {
+  const q = exState.questions[exState.index];
+  if (!q) {
+    // Finished
+    const correct = exState.answers.filter((a,i) => {
+      const qq = exState.questions[i];
+      if (qq.type === 'multi') return arraysEqual(a||[], qq.answer);
+      return a === qq.answer;
+    }).length;
+    const total = exState.questions.length;
+    const score = correct;
+    const p = getProgress(currentUser);
+
+    // Save chapter progress (skip for wrong book redo)
+    if (!exState.isWrongRedo && exState.chapterId) {
+      if (!p.chapterCompleted) p.chapterCompleted = {};
+      if (!p.chapterCompleted[exState.chapterId]) p.chapterCompleted[exState.chapterId] = {};
+      p.chapterCompleted[exState.chapterId].exerciseDone = true;
+      p.chapterCompleted[exState.chapterId].score = correct;
+      p.chapterCompleted[exState.chapterId].total = total;
+    }
+
+    // Update wrong book: remove correct answers, keep wrong ones
+    exState.questions.forEach((qq,i) => {
+      let isCorrect;
+      if (qq.type === 'multi') isCorrect = arraysEqual(exState.answers[i]||[], qq.answer);
+      else isCorrect = exState.answers[i] === qq.answer;
+      if (isCorrect) {
+        p.wrongBook = (p.wrongBook||[]).filter(id => id !== qq.id);
+      } else {
+        if (!(p.wrongBook||[]).includes(qq.id)) {
+          if (!p.wrongBook) p.wrongBook = [];
+          p.wrongBook.push(qq.id);
+        }
+      }
+    });
+    saveProgress(currentUser, p);
+
+    const wrongCount = (p.wrongBook||[]).length;
+
+    return `
+      <div style="text-align:center;padding:32px 0">
+        <div class="score-display">
+          <div class="score-num" style="color:${score/total>=0.8?'var(--success)':score/total>=0.6?'var(--warning)':'var(--danger)'}">${score}/${total}</div>
+          <div class="score-label">正确率 ${Math.round(score/total*100)}% · 剩余错题 ${wrongCount} 道</div>
+          <div class="score-grade">${score/total>=0.8?'优秀！':score/total>=0.6?'良好':'继续加油'}</div>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:center;margin-top:16px">
+          ${exState.isWrongRedo ? `
+            <button class="btn btn-primary" onclick="navigate('wrongbook')">返回错题本</button>
+            ${wrongCount > 0 ? `<button class="btn btn-outline" onclick="startWrongRedoAll()">继续重做剩余错题</button>` : ''}
+          ` : `
+            <button class="btn btn-outline" onclick="navigate('exercise','${exState.chapterId}')">重新练习</button>
+            <button class="btn btn-primary" onclick="navigate('study')">返回章节列表</button>
+          `}
+        </div>
+      </div>`;
+  }
+
+  const typeLabels = { single: '单选题', multi: '多选题', judge: '判断题' };
+  const progress = `第 ${exState.index+1} / ${exState.questions.length} 题`;
+  const options = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+  return `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+      <button class="btn btn-sm btn-outline" onclick="if(confirm('确定退出？当前进度将丢失'))navigate('studyChapter','${exState.chapterId}')">← 退出</button>
+      <span style="color:var(--text-secondary);font-size:var(--font-sm);flex:1;text-align:right">${progress}</span>
+    </div>
+    <div class="question-card">
+      <div class="q-header">
+        <span class="q-type tag ${q.type==='single'?'tag-primary':q.type==='multi'?'tag-warning':'tag-success'}">${typeLabels[q.type]||'未知'}</span>
+        <span class="q-num">${progress}</span>
+      </div>
+      <div class="q-text">${q.question}</div>
+      ${q.options.map((opt,i) => {
+        let cls = 'option-item';
+        if (exState.answered) {
+          if (q.type === 'multi') {
+            const correct = arraysEqual(q.answer, [i]);
+            const userSelected = (exState.selected||[]).includes(i);
+            if (q.answer.includes(i)) cls += ' correct';
+            else if (userSelected) cls += ' wrong';
+          } else {
+            if (i === q.answer) cls += ' correct';
+            else if (i === exState.selected) cls += ' wrong';
+          }
+        } else if (q.type === 'multi' ? (exState.selected||[]).includes(i) : exState.selected === i) {
+          cls += ' selected';
+        }
+        return `
+          <div class="${cls}" onclick="selectOption(${i})">
+            <div class="prefix">${options[i]}</div>
+            <div>${opt}</div>
+          </div>`;
+      }).join('')}
+      ${exState.answered ? `
+        <div class="explanation-box">
+          <strong><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:4px"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>解析：</strong>
+          ${q.explanation}
+        </div>
+        <button class="btn btn-primary btn-block" style="margin-top:12px" onclick="nextQuestion()">
+          ${exState.index < exState.questions.length-1 ? '下一题 →' : '查看结果'}
+        </button>
+      ` : `
+        <button class="btn btn-primary btn-block" style="margin-top:12px" id="submitBtn" ${(q.type==='multi'?(exState.selected||[]).length===0:exState.selected===null)?'disabled':''} onclick="submitAnswer()">确认作答</button>
+      `}
+    </div>
+  `;
+}
+
+function selectOption(i) {
+  if (exState.answered) return;
+  const q = exState.questions[exState.index];
+  if (q.type === 'multi') {
+    if (!exState.selected) exState.selected = [];
+    const idx = exState.selected.indexOf(i);
+    if (idx >= 0) exState.selected.splice(idx, 1);
+    else exState.selected.push(i);
+  } else {
+    exState.selected = i;
+  }
+  // enable submit button
+  const btn = document.getElementById('submitBtn');
+  if (btn) btn.disabled = (q.type === 'multi' ? (exState.selected||[]).length === 0 : exState.selected === null);
+  document.getElementById('mainContent').innerHTML = renderQuestionView();
+}
+
+function submitAnswer() {
+  exState.answered = true;
+  exState.answers[exState.index] = exState.selected;
+  document.getElementById('mainContent').innerHTML = renderQuestionView();
+}
+
+function nextQuestion() {
+  if (exState.index < exState.questions.length - 1) {
+    exState.index++;
+    exState.selected = null;
+    exState.answered = false;
+    document.getElementById('mainContent').innerHTML = renderQuestionView();
+  } else {
+    exState.index++;
+    document.getElementById('mainContent').innerHTML = renderQuestionView();
+  }
+}
+
+function arraysEqual(a, b) {
+  if (!a || !b) return a === b;
+  if (a.length !== b.length) return false;
+  const sa = [...a].sort();
+  const sb = [...b].sort();
+  return sa.every((v,i) => v === sb[i]);
+}
+
+// ===================== WRONG BOOK =====================
+function removeFromWrongBook(exerciseId) {
+  const p = getProgress(currentUser);
+  p.wrongBook = (p.wrongBook || []).filter(id => id !== exerciseId);
+  saveProgress(currentUser, p);
+}
+
+function renderWrongBook() {
+  const p = getProgress(currentUser);
+  const wrongIds = p.wrongBook || [];
+  const wrongExs = wrongIds.map(id => EXAM_DATA.exercises.find(e => e.id === id)).filter(Boolean);
+
+  if (wrongExs.length === 0) {
+    return `
+      <h2 style="font-size:var(--font-xl);margin-bottom:16px;display:flex;align-items:center;gap:8px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>错题本</h2>
+      <div class="empty-state">
+        <svg style="width:48px;height:48px;margin-bottom:16px;opacity:.35;color:var(--text-secondary)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <p>没有错题！</p><p>继续保持！</p>
+      </div>`;
+  }
+
+  // Group by chapter
+  const grouped = {};
+  wrongExs.forEach(ex => {
+    const ch = EXAM_DATA.chapters.find(c => c.id === ex.chapterId);
+    const chName = ch ? ch.title : '未知';
+    if (!grouped[chName]) grouped[chName] = [];
+    grouped[chName].push(ex);
+  });
+
+  const typeLabels = { single: '单选', multi: '多选', judge: '判断' };
+
+  return `
+    <h2 style="font-size:var(--font-xl);margin-bottom:8px;display:flex;align-items:center;gap:8px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>错题本 <span class="badge">${wrongExs.length}</span></h2>
+    <p style="color:var(--text-secondary);font-size:var(--font-sm);margin-bottom:12px">点击题目进入作答，做对后自动移出错题本</p>
+    <div style="display:flex;gap:10px;margin-bottom:16px">
+      <button class="btn btn-primary btn-block" onclick="startWrongRedoAll()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>全部打乱重做</button>
+    </div>
+    ${Object.entries(grouped).map(([chName, exs]) => `
+      <div class="card">
+        <div class="card-title">${chName} <span class="tag tag-danger">${exs.length}题</span></div>
+        ${exs.map(ex => `
+          <div style="padding:10px;border-bottom:1px solid var(--border);cursor:pointer" onclick="navigate('wrongRedo','${ex.id}')">
+            <div style="display:flex;gap:8px;align-items:flex-start">
+              <span class="tag ${ex.type==='single'?'tag-primary':ex.type==='multi'?'tag-warning':'tag-success'}" style="flex-shrink:0;margin-top:2px">${typeLabels[ex.type]||'未知'}</span>
+              <span style="font-size:var(--font-sm);line-height:1.5">${ex.question}</span>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `).join('')}
+  `;
+}
+
+function renderWrongRedo(exerciseId) {
+  const ex = EXAM_DATA.exercises.find(e => e.id === exerciseId);
+  if (!ex) return '<p>题目未找到</p>';
+  const typeLabels = { single: '单选题', multi: '多选题', judge: '判断题' };
+  const options = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+  return `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+      <button class="btn btn-sm btn-outline" onclick="navigate('wrongbook')">← 返回错题本</button>
+      <h2 style="font-size:var(--font-lg)">错题重做</h2>
+    </div>
+    <div class="question-card" id="wrongRedoCard">
+      <div class="q-header">
+        <span class="q-type tag ${ex.type==='single'?'tag-primary':ex.type==='multi'?'tag-warning':'tag-success'}">${typeLabels[ex.type]||'未知'}</span>
+      </div>
+      <div class="q-text">${ex.question}</div>
+      ${ex.options.map((opt,i) => `
+        <div class="option-item" onclick="wrongRedoSelect(${i})" id="wropt${i}">
+          <div class="prefix">${options[i]}</div>
+          <div>${opt}</div>
+        </div>
+      `).join('')}
+      <button class="btn btn-primary btn-block" style="margin-top:12px" id="wrongRedoBtn" disabled onclick="wrongRedoSubmit('${exerciseId}')">确认作答</button>
+      <div id="wrongRedoResult" style="margin-top:12px"></div>
+    </div>
+  `;
+}
+
+let wrongRedoState = { selected: null, answered: false };
+
+function wrongRedoSelect(i) {
+  if (wrongRedoState.answered) return;
+  const ex = EXAM_DATA.exercises.find(e => e.id === wrongRedoState.exerciseId);
+  if (!ex) return;
+  if (ex.type === 'multi') {
+    if (!wrongRedoState.selected) wrongRedoState.selected = [];
+    const idx = wrongRedoState.selected.indexOf(i);
+    if (idx >= 0) wrongRedoState.selected.splice(idx, 1);
+    else wrongRedoState.selected.push(i);
+  } else {
+    wrongRedoState.selected = i;
+  }
+  // Update option UI
+  const items = document.querySelectorAll('#wrongRedoCard .option-item');
+  items.forEach((el, idx) => {
+    el.classList.remove('selected');
+    if (ex.type === 'multi' ? (wrongRedoState.selected||[]).includes(idx) : wrongRedoState.selected === idx) {
+      el.classList.add('selected');
+    }
+  });
+  document.getElementById('wrongRedoBtn').disabled = ex.type === 'multi' ? (wrongRedoState.selected||[]).length === 0 : wrongRedoState.selected === null;
+}
+
+function wrongRedoSubmit(exerciseId) {
+  wrongRedoState.answered = true;
+  const ex = EXAM_DATA.exercises.find(e => e.id === exerciseId);
+  if (!ex) return;
+  const options = ['A', 'B', 'C', 'D', 'E', 'F'];
+  let isCorrect;
+  if (ex.type === 'multi') {
+    isCorrect = arraysEqual(wrongRedoState.selected||[], ex.answer);
+  } else {
+    isCorrect = wrongRedoState.selected === ex.answer;
+  }
+
+  // Update option colors
+  const items = document.querySelectorAll('#wrongRedoCard .option-item');
+  items.forEach((el, i) => {
+    if (ex.type === 'multi') {
+      if (ex.answer.includes(i)) el.classList.add('correct');
+      else if ((wrongRedoState.selected||[]).includes(i)) el.classList.add('wrong');
+    } else {
+      if (i === ex.answer) el.classList.add('correct');
+      else if (i === wrongRedoState.selected) el.classList.add('wrong');
+    }
+  });
+
+  document.getElementById('wrongRedoBtn').style.display = 'none';
+  document.getElementById('wrongRedoResult').innerHTML = `
+    <div style="padding:12px;border-radius:var(--radius-sm);background:${isCorrect?'var(--success-light)':'var(--danger-light)'};margin-bottom:10px">
+      <strong>${isCorrect ? '✓ 回答正确！' : '✗ 回答错误'}</strong>
+      ${isCorrect ? '<span style="font-size:var(--font-xs);color:var(--success)">已从错题本移除</span>' : ''}
+    </div>
+    <div class="explanation-box">
+      <strong><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:4px"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>解析：</strong>${ex.explanation}
+    </div>
+    <button class="btn btn-outline btn-block" style="margin-top:10px" onclick="navigate('wrongbook')">返回错题本</button>
+  `;
+
+  if (isCorrect) {
+    removeFromWrongBook(exerciseId);
+  }
+}
+
+function startWrongRedoAll() {
+  const p = getProgress(currentUser);
+  const wrongIds = p.wrongBook || [];
+  if (wrongIds.length === 0) return;
+  const wrongExs = wrongIds.map(id => EXAM_DATA.exercises.find(e => e.id === id)).filter(Boolean);
+  const questions = shuffleArray(wrongExs).map(shuffleQuestion);
+  exState = { chapterId: null, questions, index: 0, selected: null, answered: false, answers: new Array(questions.length).fill(null), isWrongRedo: true };
+  navigate('wrongRedoAll');
+}
+
+function renderWrongRedoAll() {
+  return renderQuestionView();
+}
+
+// ===================== MOCK EXAM =====================
+function renderMockExamList() {
+  const p = getProgress(currentUser);
+  const history = p.mockHistory || [];
+
+  return `
+    <h2 style="font-size:var(--font-xl);margin-bottom:16px;display:flex;align-items:center;gap:8px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>模拟考试</h2>
+    <p style="color:var(--text-secondary);font-size:var(--font-sm);margin-bottom:16px">共${EXAM_DATA.mockPapers.length}套试卷，计时完成，交卷自动评分</p>
+    ${EXAM_DATA.mockPapers.map(paper => {
+      const done = history.filter(h => h.paperId === paper.id);
+      const best = done.length > 0 ? Math.max(...done.map(d => d.score)) : null;
+      return `
+        <div class="exam-paper-card" onclick="startExam('${paper.id}')">
+          <div class="icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg></div>
+          <div class="info">
+            <h4>${paper.title}</h4>
+            <p>${paper.questions.length}道题 · 限时${paper.timeLimit}分钟 · ${done.length}次记录${best!==null?` · 最高${best}分`:''}</p>
+          </div>
+          <button class="btn btn-primary btn-sm">开始</button>
+        </div>
+      `;
+    }).join('')}
+    <div class="card" style="text-align:center">
+      <p style="color:var(--text-secondary);font-size:var(--font-sm);margin-bottom:8px">后续可添加更多试卷</p>
+    </div>
+  `;
+}
+
+let examState = { paper: null, answers: [], startTime: null, timerInterval: null };
+
+function startExam(paperId) {
+  const paper = EXAM_DATA.mockPapers.find(p => p.id === paperId);
+  if (!paper) return;
+  examState = {
+    paper,
+    answers: new Array(paper.questions.length).fill(null),
+    startTime: Date.now(),
+    timerInterval: null
+  };
+  navigate('examStart', paperId);
+}
+
+function renderExamStart(paperId) {
+  const paper = examState.paper;
+  const q = paper.questions[0];
+  const options = ['A', 'B', 'C', 'D', 'E', 'F'];
+  const remaining = paper.timeLimit * 60;
+  startTimer();
+
+  return `
+    <div class="exam-timer">
+      <span style="font-size:var(--font-sm)">${paper.title}</span>
+      <span class="time" id="examTimer">${formatTime(remaining)}</span>
+      <button class="btn btn-sm btn-danger" onclick="submitExam()">交卷</button>
+    </div>
+    <div class="card" style="margin-bottom:8px">
+      <div class="answer-grid" id="answerGrid">
+        ${paper.questions.map((q,i) => `
+          <div class="cell${i===0?' current':''}" onclick="jumpToQuestion(${i})" id="cell${i}">${i+1}</div>
+        `).join('')}
+      </div>
+    </div>
+    <div id="examQuestionArea">${renderExamQuestion(0, paper, options)}</div>
+    <div style="display:flex;gap:10px;margin-top:12px" id="examNav">
+      <button class="btn btn-outline" disabled id="prevBtn" onclick="examPrev()">← 上一题</button>
+      <span style="flex:1;text-align:center;line-height:2;color:var(--text-secondary);font-size:var(--font-sm)" id="examProgress">1/${paper.questions.length}</span>
+      <button class="btn btn-outline" id="nextBtn" onclick="examNext()">下一题 →</button>
+    </div>
+  `;
+}
+
+let examCurrentIndex = 0;
+
+function renderExamQuestion(index, paper, options) {
+  const q = paper.questions[index];
+  const typeLabels = { single: '单选', multi: '多选', judge: '判断' };
+  return `
+    <div class="question-card" id="examQCard">
+      <div class="q-header">
+        <span class="q-type tag ${q.type==='single'?'tag-primary':q.type==='multi'?'tag-warning':'tag-success'}">${typeLabels[q.type]}</span>
+      </div>
+      <div class="q-text">${q.question}</div>
+      ${q.options.map((opt,i) => {
+        let cls = 'option-item';
+        const sel = examState.answers[index];
+        if (q.type === 'multi' ? (sel||[]).includes(i) : sel === i) cls += ' selected';
+        return `
+          <div class="${cls}" onclick="examSelect(${index},${i})">
+            <div class="prefix">${options[i]}</div>
+            <div>${opt}</div>
+          </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+function updateExamDisplay() {
+  const paper = examState.paper;
+  const index = examCurrentIndex;
+  const options = ['A', 'B', 'C', 'D', 'E', 'F'];
+  document.getElementById('examQuestionArea').innerHTML = renderExamQuestion(index, paper, options);
+  document.getElementById('examProgress').textContent = `${index+1}/${paper.questions.length}`;
+  document.getElementById('prevBtn').disabled = index === 0;
+  document.getElementById('nextBtn').textContent = index < paper.questions.length-1 ? '下一题 →' : '最后一题';
+  // Update answer grid
+  paper.questions.forEach((_, i) => {
+    const cell = document.getElementById('cell'+i);
+    if (cell) {
+      cell.className = 'cell';
+      if (examState.answers[i] !== null && (!Array.isArray(examState.answers[i]) || examState.answers[i].length > 0)) cell.classList.add('answered');
+      if (i === index) cell.classList.add('current');
+    }
+  });
+}
+
+function examSelect(index, optionIndex) {
+  const q = examState.paper.questions[index];
+  if (q.type === 'multi') {
+    if (!examState.answers[index]) examState.answers[index] = [];
+    const idx = examState.answers[index].indexOf(optionIndex);
+    if (idx >= 0) examState.answers[index].splice(idx, 1);
+    else examState.answers[index].push(optionIndex);
+  } else {
+    examState.answers[index] = optionIndex;
+  }
+  examCurrentIndex = index;
+  updateExamDisplay();
+}
+
+function jumpToQuestion(i) {
+  examCurrentIndex = i;
+  updateExamDisplay();
+}
+
+function examNext() {
+  if (examCurrentIndex < examState.paper.questions.length - 1) {
+    examCurrentIndex++;
+    updateExamDisplay();
+  }
+}
+
+function examPrev() {
+  if (examCurrentIndex > 0) {
+    examCurrentIndex--;
+    updateExamDisplay();
+  }
+}
+
+function startTimer() {
+  if (examState.timerInterval) clearInterval(examState.timerInterval);
+  examState.timerInterval = setInterval(() => {
+    const elapsed = Math.floor((Date.now() - examState.startTime) / 1000);
+    const remaining = examState.paper.timeLimit * 60 - elapsed;
+    const timerEl = document.getElementById('examTimer');
+    if (timerEl) {
+      timerEl.textContent = formatTime(Math.max(0, remaining));
+      timerEl.className = 'time' + (remaining < 300 ? ' danger' : remaining < 600 ? ' warning' : '');
+    }
+    if (remaining <= 0) submitExam();
+  }, 1000);
+}
+
+function formatTime(sec) {
+  const m = Math.floor(sec/60);
+  const s = sec % 60;
+  return `${m}:${s.toString().padStart(2,'0')}`;
+}
+
+function submitExam() {
+  if (examState.timerInterval) clearInterval(examState.timerInterval);
+  const paper = examState.paper;
+  const elapsed = Math.floor((Date.now() - examState.startTime) / 1000);
+  const answers = examState.answers;
+  let correct = 0;
+  const details = paper.questions.map((q,i) => {
+    let isCorrect;
+    if (q.type === 'multi') isCorrect = arraysEqual(answers[i]||[], q.answer);
+    else isCorrect = answers[i] === q.answer;
+    if (isCorrect) correct++;
+    return { question: q, userAnswer: answers[i], isCorrect };
+  });
+  const score = correct;
+  const total = paper.questions.length;
+
+  const p = getProgress(currentUser);
+  if (!p.mockHistory) p.mockHistory = [];
+  p.mockHistory.push({ paperId: paper.id, date: new Date().toISOString(), score, total, duration: elapsed, answers });
+  saveProgress(currentUser, p);
+
+  navigate('examResult', { paper, score, total, elapsed, details });
+}
+
+function renderExamResult(result) {
+  const { paper, score, total, elapsed, details } = result;
+  const percent = Math.round(score/total*100);
+  const options = ['A', 'B', 'C', 'D', 'E', 'F'];
+  const typeLabels = { single: '单选', multi: '多选', judge: '判断' };
+
+  return `
+    <h2 style="font-size:var(--font-xl);margin-bottom:16px;display:flex;align-items:center;gap:8px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>考试结果</h2>
+    <div class="card">
+      <div class="score-display">
+        <div class="score-num" style="color:${percent>=80?'var(--success)':percent>=60?'var(--warning)':'var(--danger)'}">${score}/${total}</div>
+        <div class="score-label">正确率 ${percent}% · 用时 ${formatTime(elapsed)}</div>
+        <div class="score-grade">${percent>=80?'优秀！考试无忧':percent>=60?'良好，继续提升':'需要重点复习'}</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>逐题解析</div>
+      ${details.map((d,i) => `
+        <div class="question-card" style="border-left:4px solid ${d.isCorrect?'var(--success)':'var(--danger)'}">
+          <div class="q-header">
+            <span class="q-type tag ${d.question.type==='single'?'tag-primary':d.question.type==='multi'?'tag-warning':'tag-success'}">${typeLabels[d.question.type]}</span>
+            <span style="color:${d.isCorrect?'var(--success)':'var(--danger)'};font-weight:600">${d.isCorrect?'✓ 正确':'✗ 错误'}</span>
+          </div>
+          <div class="q-text">${i+1}. ${d.question.question}</div>
+          ${d.question.options.map((opt,j) => {
+            let cls = 'option-item';
+            if (d.question.type === 'multi') {
+              if (d.question.answer.includes(j)) cls += ' correct';
+              else if ((d.userAnswer||[]).includes(j)) cls += ' wrong';
+            } else {
+              if (j === d.question.answer) cls += ' correct';
+              else if (j === d.userAnswer) cls += ' wrong';
+            }
+            return `<div class="${cls}"><div class="prefix">${options[j]}</div><div>${opt}</div></div>`;
+          }).join('')}
+          <div class="explanation-box"><strong><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:4px"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>解析：</strong>${d.question.explanation}</div>
+        </div>
+      `).join('')}
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-outline" style="flex:1" onclick="navigate('mockexam')">返回试卷列表</button>
+      <button class="btn btn-primary" style="flex:1" onclick="startExam('${paper.id}')">重新考试</button>
+    </div>
+  `;
+}
+
+// ===================== REPORT =====================
+function renderReport() {
+  const p = getProgress(currentUser);
+  const chapterData = EXAM_DATA.chapters.map(ch => {
+    const cp = (p.chapterCompleted||{})[ch.id] || {};
+    const chEx = EXAM_DATA.exercises.filter(e => e.chapterId === ch.id);
+    return {
+      name: ch.title,
+      score: cp.score || 0,
+      total: cp.total || chEx.length,
+      percent: cp.total > 0 ? Math.round((cp.score||0)/cp.total*100) : 0
+    };
+  });
+
+  const mockHistory = p.mockHistory || [];
+  const totalEx = EXAM_DATA.exercises.length;
+  const answeredEx = chapterData.reduce((s,c) => s + c.total, 0);
+  const totalCorrect = chapterData.reduce((s,c) => s + (c.total > 0 ? c.score : 0), 0);
+  const totalWrong = (p.wrongBook||[]).length;
+
+  // Find weak chapters
+  const sorted = [...chapterData].sort((a,b) => a.percent - b.percent);
+
+  return `
+    <h2 style="font-size:var(--font-xl);margin-bottom:16px;display:flex;align-items:center;gap:8px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>学习报告</h2>
+
+    <div class="report-summary">
+      <div class="item">
+        <div class="val" style="color:var(--primary)">${answeredEx > 0 ? Math.round(totalCorrect/answeredEx*100) : 0}%</div>
+        <div class="lbl">总体正确率</div>
+      </div>
+      <div class="item">
+        <div class="val" style="color:var(--danger)">${totalWrong}</div>
+        <div class="lbl">待攻克错题</div>
+      </div>
+      <div class="item">
+        <div class="val" style="color:var(--success)">${mockHistory.length}</div>
+        <div class="lbl">模考次数</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>章节正确率</div>
+      <div class="chart-container">
+        <canvas id="chapterChart" width="500" height="250"></canvas>
+      </div>
+      ${chapterData.map(c => `
+        <div class="chapter-progress-item">
+          <div class="info">
+            <div class="name">${c.name}</div>
+            <div class="meta">${c.score}/${c.total}题正确</div>
+          </div>
+          <span class="tag ${c.percent>=80?'tag-success':c.percent>=50?'tag-warning':'tag-danger'}">${c.total>0?c.percent+'%':'未开始'}</span>
+          <div class="progress-bar" style="width:80px">
+            <div class="fill ${c.percent>=80?'fill-success':c.percent>=50?'fill-warning':'fill-primary'}" style="width:${c.total>0?c.percent:0}%"></div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="card">
+      <div class="card-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/></svg>薄弱环节 TOP3</div>
+      ${sorted.filter(c=>c.total>0).slice(0,3).map((c,i) => `
+        <div class="weak-point-item">
+          <div class="rank" style="background:${i===0?'var(--danger-light)':i===1?'var(--warning-light)':'var(--primary-light)'};color:${i===0?'var(--danger)':i===1?'var(--warning)':'var(--primary)'}">${i+1}</div>
+          <div class="detail"><strong>${c.name}</strong> — 正确率仅 ${c.percent}%</div>
+          <button class="btn btn-sm btn-outline" onclick="navigate('studyChapter','${EXAM_DATA.chapters.find(ch=>ch.title===c.name)?.id||''}')">复习</button>
+        </div>
+      `).join('') || '<p style="color:var(--text-secondary);font-size:var(--font-sm)">暂无数据，完成章节练习后显示</p>'}
+    </div>
+
+    <div class="card">
+      <div class="card-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>模考成绩趋势</div>
+      ${mockHistory.length > 0 ? `
+        <div class="chart-container">
+          <canvas id="mockTrendChart" width="500" height="200"></canvas>
+        </div>
+      ` : '<p style="color:var(--text-secondary);font-size:var(--font-sm)">暂无模考记录</p>'}
+    </div>
+
+    <div class="card">
+      <div class="card-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>综合评估</div>
+      <p style="line-height:1.8;font-size:var(--font-md)">
+        ${(() => {
+          const overall = answeredEx > 0 ? Math.round(totalCorrect/answeredEx*100) : 0;
+          if (overall >= 80) return '<strong>优秀！</strong>你对考试内容掌握得非常好，建议再做1-2次模拟考试保持状态，考试时保持平常心即可。';
+          if (overall >= 60) return '<strong>良好！</strong>基础知识已经掌握，但仍有一些薄弱环节需要加强。建议重点复习上述薄弱章节，并完成错题本中的所有题目。';
+          if (overall > 0) return '<strong>需要努力！</strong>建议重新回顾薄弱章节的考点内容，重点利用错题本进行针对性练习，再做模拟考试检验提升效果。';
+          return '<strong>尚未开始学习。</strong>请按照学习计划，从第一章开始系统学习考点并完成配套练习。';
+        })()}
+      </p>
+    </div>
+  `;
+}
+
+function drawReportCharts() {
+  setTimeout(() => { drawChart('chapterChart','chapter'); drawChart('mockTrendChart','mock'); }, 150);
+}
+
+function drawChart(canvasId, type) {
+  setTimeout(() => {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.scale(dpr, dpr);
+    const w = rect.width;
+    const h = rect.height;
+
+    if (type === 'chapter') {
+      const p = getProgress(currentUser);
+      const data = EXAM_DATA.chapters.map(ch => {
+        const cp = (p.chapterCompleted||{})[ch.id] || {};
+        const chEx = EXAM_DATA.exercises.filter(e => e.chapterId === ch.id);
+        return { name: ch.title, percent: cp.total > 0 ? Math.round((cp.score||0)/cp.total*100) : 0 };
+      });
+      const barW = Math.min(40, (w-100)/data.length);
+      const maxH = h - 60;
+      ctx.clearRect(0,0,w,h);
+      // Y axis
+      ctx.strokeStyle = '#e8e8e4';
+      ctx.lineWidth = 1;
+      for (let v=0; v<=100; v+=20) {
+        const y = 30 + maxH - (v/100*maxH);
+        ctx.beginPath(); ctx.moveTo(60,y); ctx.lineTo(w-20,y); ctx.stroke();
+        ctx.fillStyle = '#8b8b8b'; ctx.font = '11px sans-serif'; ctx.textAlign='right';
+        ctx.fillText(v+'%', 55, y+4);
+      }
+      data.forEach((d,i) => {
+        const x = 70 + i*(barW+10);
+        const barH = d.percent/100*maxH;
+        const y = 30 + maxH - barH;
+        ctx.fillStyle = d.percent>=80?'#5d8a6e':d.percent>=50?'#c4974e':'#4f6b8f';
+        ctx.fillRect(x, y, barW, barH);
+        ctx.fillStyle = '#4a4a4a'; ctx.font = '10px sans-serif'; ctx.textAlign='center';
+        ctx.fillText(d.name.substring(0,4), x+barW/2, 30+maxH+15);
+        ctx.fillText(d.percent+'%', x+barW/2, y-5);
+      });
+    }
+
+    if (type === 'mock') {
+      const p = getProgress(currentUser);
+      const data = (p.mockHistory||[]).map(m => ({ label: new Date(m.date).toLocaleDateString('zh-CN',{month:'short',day:'numeric'}), score: Math.round(m.score/m.total*100) }));
+      if (data.length === 0) return;
+      ctx.clearRect(0,0,w,h);
+      const maxH = h-60;
+      ctx.strokeStyle = '#e8e8e4'; ctx.lineWidth = 1;
+      for (let v=0; v<=100; v+=20) {
+        const y = 20 + maxH - (v/100*maxH);
+        ctx.beginPath(); ctx.moveTo(50,y); ctx.lineTo(w-20,y); ctx.stroke();
+        ctx.fillStyle = '#8b8b8b'; ctx.font = '11px sans-serif'; ctx.textAlign='right';
+        ctx.fillText(v+'%', 45, y+4);
+      }
+      // Line
+      ctx.strokeStyle = '#4f6b8f'; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      data.forEach((d,i) => {
+        const x = 60 + i*Math.min(80,(w-80)/(data.length||1));
+        const y = 20 + maxH - (d.score/100*maxH);
+        if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      });
+      ctx.stroke();
+      // Dots
+      data.forEach((d,i) => {
+        const x = 60 + i*Math.min(80,(w-80)/(data.length||1));
+        const y = 20 + maxH - (d.score/100*maxH);
+        ctx.fillStyle = '#4f6b8f'; ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#4a4a4a'; ctx.font = '10px sans-serif'; ctx.textAlign='center';
+        ctx.fillText(d.label, x, 20+maxH+15);
+        ctx.fillText(d.score+'%', x, y-10);
+      });
+      // Pass line
+      ctx.strokeStyle = '#5d8a6e'; ctx.lineWidth = 1; ctx.setLineDash([5,5]);
+      ctx.beginPath(); const passY = 20 + maxH - (60/100*maxH); ctx.moveTo(50,passY); ctx.lineTo(w-20,passY); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#5d8a6e'; ctx.font = '10px sans-serif'; ctx.textAlign='left';
+      ctx.fillText('及格线60%', w-60, passY-4);
+    }
+  }, 100);
+}
+
+// ===================== EXAM TIPS =====================
+function renderTips() {
+  const info = EXAM_DATA.examInfo;
+  const sprint = EXAM_DATA.sprintSheet || [];
+  return `
+    <h2 style="font-size:var(--font-xl);margin-bottom:16px;display:flex;align-items:center;gap:8px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>考试锦囊</h2>
+
+    <div class="card tips-section">
+      <div class="card-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>考试说明</div>
+      ${info.tips.map(t => `
+        <div style="margin-bottom:14px">
+          <h4 style="color:var(--primary);margin-bottom:4px;font-size:var(--font-md)">${t.title}</h4>
+          <p style="color:var(--text);font-size:var(--font-sm);line-height:1.7">${t.content}</p>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="card tips-section">
+      <div class="card-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>考前冲刺知识清单（5页纸）</div>
+      <p style="color:var(--text-secondary);font-size:var(--font-sm);margin-bottom:4px">来源：06-考前5页纸，点击展开各章节核心考点</p>
+      <button class="btn btn-sm btn-outline" style="margin-bottom:14px" onclick="toggleAllAccordions(this)">全部展开</button>
+      ${sprint.map((ch, i) => `
+        <div class="accordion" id="acc-${i}">
+          <div class="accordion-header" onclick="toggleAccordion('acc-${i}')">
+            <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:4px"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>${ch.title}</span>
+            <span class="accordion-icon">▼</span>
+          </div>
+          <div class="accordion-body">
+            <div class="accordion-content">${formatSprintContent(ch.content)}</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function formatSprintContent(text) {
+  text = text.replace(/\\n/g, '\n');
+
+  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+  if (lines.length === 0) return '<p style="color:var(--text-secondary)">暂无内容</p>';
+
+  // Split into sections by numbered headings: "1.xxx：" or "1、xxx："
+  const sections = [];
+  let current = null;
+
+  for (const line of lines) {
+    const m = line.match(/^(\d+)[\.、](.+?)[：:](.*)$/);
+    if (m) {
+      if (current) sections.push(current);
+      current = { num: m[1], title: m[2].trim(), body: m[3].trim(), extra: [] };
+      if (current.body) current.extra.push(current.body);
+    } else if (current) {
+      current.extra.push(line);
+    } else {
+      current = { num: '', title: '', body: '', extra: [line] };
+    }
+  }
+  if (current) sections.push(current);
+
+  const circleNums = '①②③④⑤⑥⑦⑧⑨⑩';
+
+  function hasCircle(s) {
+    for (const c of circleNums) { if (s.includes(c)) return true; }
+    return false;
+  }
+
+  function highlightTerms(s) {
+    return s.replace(/([①②③④⑤⑥⑦⑧⑨⑩])/g, '<span class="sprint-circle">$1</span>');
+  }
+
+  function renderCircleItems(text) {
+    const parts = text.split(new RegExp('([' + circleNums + '])'));
+    let h = '';
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i];
+      if (p && circleNums.includes(p)) {
+        const content = i + 1 < parts.length ? parts[i + 1] : '';
+        h += '<div class="sprint-subitem"><span class="sprint-num circle">' + p + '</span><span>' + highlightTerms(content) + '</span></div>';
+        i++;
+      } else if (p && p.trim()) {
+        h += '<div class="sprint-plain">' + highlightTerms(p) + '</div>';
+      }
+    }
+    return h;
+  }
+
+  function renderSubItems(text) {
+    const parts = text.split(/(（\d+）)/);
+    if (parts.length <= 1) {
+      if (hasCircle(text)) return renderCircleItems(text);
+      return '<div class="sprint-plain">' + highlightTerms(text) + '</div>';
+    }
+    let h = '';
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i].trim();
+      if (!p) continue;
+      if (/^（\d+）$/.test(p)) {
+        const next = i + 1 < parts.length ? parts[i + 1].trim() : '';
+        const isNum = /^（\d+）$/.test(next);
+        if (next && !isNum) {
+          h += '<div class="sprint-subitem"><span class="sprint-num">' + p + '</span><span>' + (hasCircle(next) ? renderCircleItems(next) : highlightTerms(next)) + '</span></div>';
+          i++;
+        } else {
+          h += '<div class="sprint-subitem"><span class="sprint-num">' + p + '</span></div>';
+        }
+      } else {
+        h += '<div class="sprint-plain">' + highlightTerms(p) + '</div>';
+      }
+    }
+    return h;
+  }
+
+  function renderTags(text) {
+    const items = text.split(/[；;]/).map(s => s.trim()).filter(Boolean);
+    if (items.length <= 1) return '<div class="sprint-plain">' + highlightTerms(text) + '</div>';
+    let h = '<div class="sprint-tags">';
+    for (const item of items) {
+      const isKey = /原则|核心|关键|基础|本质|重要|必须|坚持|根本/.test(item);
+      h += '<span class="sprint-tag' + (isKey ? ' highlight' : '') + '">' + highlightTerms(item) + '</span>';
+    }
+    h += '</div>';
+    return h;
+  }
+
+  let result = '';
+  for (const sec of sections) {
+    result += '<div class="sprint-section">';
+    if (sec.title) {
+      result += '<div class="sprint-heading">' + sec.num + '. ' + sec.title + '</div>';
+    }
+    const body = sec.extra.join('；');
+    if (body) {
+      if (/（\d+）/.test(body)) {
+        result += renderSubItems(body);
+      } else if (hasCircle(body)) {
+        result += renderCircleItems(body);
+      } else if (body.includes('；') || body.includes(';')) {
+        result += renderTags(body);
+      } else {
+        result += '<div class="sprint-plain">' + highlightTerms(body) + '</div>';
+      }
+    }
+    result += '</div>';
+  }
+  return result;
+}
+
+function toggleAccordion(id) {
+  document.getElementById(id).classList.toggle('open');
+}
+
+function toggleAllAccordions(btn) {
+  const all = document.querySelectorAll('.accordion');
+  const anyClosed = Array.from(all).some(a => !a.classList.contains('open'));
+  all.forEach(a => a.classList.toggle('open', anyClosed));
+  btn.textContent = anyClosed ? '全部折叠' : '全部展开';
+}
+
+// ===================== START =====================
+init();
+</script>
+</body>
+</html>
